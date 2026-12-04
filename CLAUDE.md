@@ -31,6 +31,7 @@ Stella Maris Kennel — a bilingual (English/Bulgarian) website for a Portuguese
 ├── entry-server.tsx  # Build-time SSR entry (prerenderToNodeStream + StaticRouter)
 ├── constants.ts      # Hardcoded data (kennel facts, dogs + health results, litters, planned litters, puppy homes, contact details)
 ├── structuredData.ts # Build-time JSON-LD per page + /llms.txt and /llms-full.txt (SSR bundle only)
+├── agentData.ts      # Build-time JSON for AI agents: /agent.json, /agent/litters.json, /agent/dogs.json + their check (SSR bundle only)
 ├── types.ts          # TypeScript interfaces (Dog, Litter, AvailablePuppy)
 ├── vite.config.ts    # Vite configuration (vendor chunk, manifest, SSR output dir)
 └── tsconfig.json     # TypeScript configuration
@@ -45,7 +46,7 @@ npm run typecheck     # tsc --noEmit
 npm run lint          # ESLint (typescript-eslint, react-hooks, jsx-a11y): eslint.config.js
 npm test              # Vitest unit tests in tests/ (routes, SEO, litters, structured data)
 npm run build         # encode images → client build → SSR build (dist-ssr/) → prerender into /dist
-npm run check:dist    # after a build: every prerendered page, redirect stub and sitemap URL exists in dist/
+npm run check:dist    # after a build: every prerendered page, redirect stub and sitemap URL exists in dist/; agent JSON files match constants.ts
 npm run preview       # Preview production build
 ```
 
