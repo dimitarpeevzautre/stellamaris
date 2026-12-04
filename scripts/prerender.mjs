@@ -5,9 +5,11 @@
  * For every page in routes.ts (each language) renders the app to static HTML and writes
  * dist/<path>/index.html with the page's own <title>, meta, canonical, hreflang and
  * <html lang>. Also writes dist/404.html, dist/sitemap.xml and redirect stubs for URLs
- * of the previous site, the per-page JSON-LD and /llms.txt + /llms-full.txt. All route knowledge lives in routes.ts / seo.ts (via the SSR bundle).
+ * of the previous site, the per-page JSON-LD, /llms.txt + /llms-full.txt and the JSON files for
+ * agents (/agent.json, /agent/*.json). All route knowledge lives in routes.ts / seo.ts (via the SSR bundle).
  */
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -29,6 +31,8 @@ const {
   serializeJsonLd,
   buildLlmsTxt,
   buildLlmsFullTxt,
+  buildAgentFiles,
+  checkAgentFiles,
   NOT_FOUND_ROUTE_KEY,
   NOT_FOUND_META,
   LANGUAGES,
@@ -209,6 +213,21 @@ console.log(`wrote dist/sitemap.xml (lastmod ${[...lastmods].map(([key, date]) =
 await writeDist('llms.txt', buildLlmsTxt());
 await writeDist('llms-full.txt', buildLlmsFullTxt());
 console.log('wrote dist/llms.txt and dist/llms-full.txt');
+
+// Machine-readable JSON for AI assistants and agents (agentData.ts), from the same data again.
+// Read back from disk and checked against the site's data, so a missing or invalid file, or one
+// listing a litter that constants.ts does not contain, fails the build.
+const agentFiles = buildAgentFiles();
+for (const { file, json } of agentFiles) await writeDist(file, json);
+const agentProblems = checkAgentFiles((file) => {
+  try {
+    return readFileSync(join(DIST, ...file.split('/')), 'utf8');
+  } catch {
+    return null;
+  }
+});
+if (agentProblems.length) throw new Error(`Agent files check failed:\n  ${agentProblems.join('\n  ')}`);
+console.log(`wrote ${agentFiles.map(({ file }) => `dist/${file}`).join(', ')}`);
 
 const stubs = buildLegacyStubs();
 for (const stub of stubs) await writeDist(stub.file, stub.html);

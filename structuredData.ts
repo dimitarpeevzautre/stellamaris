@@ -23,6 +23,7 @@ import {
 } from './constants';
 import { LANGUAGES, OG_IMAGE, ROUTES, SITE_URL, absoluteUrl, getRoute, routePath, type Language, type RouteDef, type RouteId } from './routes';
 import { translate } from './context/LanguageContext';
+import { AGENT_PATHS } from './agentData';
 import { getFaq } from './utils/faq';
 import { BUILD_DATE, fill, formatDate, formatMonth, getLastHomedLitter, getUpcomingLitter, weeksBetween } from './utils/litters';
 import type { Dog, HealthResult } from './types';
@@ -226,6 +227,13 @@ export const buildLlmsTxt = (): string =>
     '## Optional',
     `- [Full fact sheet](${SITE_URL}/llms-full.txt): dogs, show titles, health test results, litters and the full FAQ in English and Bulgarian`,
     `- [Sitemap](${SITE_URL}/sitemap.xml)`,
+    '',
+    // Machine-readable versions of the same data (agentData.ts).
+    '## For agents',
+    `- [Agent manifest](${absoluteUrl(AGENT_PATHS.manifest)}): JSON with the kennel's name, breed, location, contact details and a description of the JSON files below`,
+    `- [Litters](${absoluteUrl(AGENT_PATHS.litters)}): JSON with current, planned and past litters and the puppies available right now`,
+    `- [Dogs](${absoluteUrl(AGENT_PATHS.dogs)}): JSON with the kennel's dogs, their show titles and health test results`,
+    `- [Contact page](${absoluteUrl(routePath('contact', 'en'))}): where to enquire about a puppy or join the waitlist`,
     '',
   ].join('\n');
 

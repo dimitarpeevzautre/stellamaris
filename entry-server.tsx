@@ -17,6 +17,7 @@ registerTranslations('bg', bg);
 export { getPrerenderPages, getSitemapRoutes, renderHeadTags, buildSitemap, buildLegacyStubs, NOT_FOUND_ROUTE_KEY } from './seo';
 export { LANGUAGES, NOT_FOUND_META, localizePath } from './routes';
 export { buildJsonLd, getDateModified, serializeJsonLd, buildLlmsTxt, buildLlmsFullTxt } from './structuredData';
+export { buildAgentFiles, checkAgentFiles } from './agentData';
 
 /** Render the app at `url` to HTML, waiting for every lazy page to resolve. */
 export const render = async (url: string): Promise<string> => {
