@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PLANNED_LITTERS } from '../constants';
-import { fill, formatDate, formatMonth, getUpcomingLitter, weeksBetween } from '../utils/litters';
+import { confirmedLitterValues, fill, formatDate, formatMonth, getUpcomingLitter, isConfirmedLitter, weeksBetween } from '../utils/litters';
 
 describe('date helpers', () => {
   it('formats dates in UTC for both languages', () => {
@@ -37,5 +37,42 @@ describe('getUpcomingLitter', () => {
 
   it('returns nothing once every planned litter has passed', () => {
     expect(getUpcomingLitter('9999-12-31')).toBeUndefined();
+  });
+});
+
+describe('confirmed litters', () => {
+  const planned = { id: 'litter-x', expectedMonth: '2027-01' };
+  const confirmed = {
+    ...planned,
+    confirmed: true,
+    name: { en: 'C litter', bg: 'Кучило „C“' },
+    sire: 'Sire',
+    dam: 'Dam',
+    expectedDate: '2027-01-26',
+    goHomeDate: '2027-04-06',
+  };
+
+  it('needs the confirmation and every detail', () => {
+    expect(isConfirmedLitter(undefined)).toBe(false);
+    expect(isConfirmedLitter(planned)).toBe(false);
+    expect(isConfirmedLitter({ ...confirmed, goHomeDate: undefined })).toBe(false);
+    expect(isConfirmedLitter({ ...confirmed, confirmed: false })).toBe(false);
+    expect(isConfirmedLitter(confirmed)).toBe(true);
+  });
+
+  it('gives the texts their dates and the age at which the puppies go home', () => {
+    expect(isConfirmedLitter(confirmed) && confirmedLitterValues(confirmed, 'en')).toMatchObject({
+      name: 'C litter',
+      date: '26 January 2027',
+      goHome: '6 April 2027',
+      weeks: 10,
+    });
+  });
+
+  it('keeps the dates in constants.ts consistent', () => {
+    for (const litter of PLANNED_LITTERS.filter(isConfirmedLitter)) {
+      expect(litter.expectedDate.slice(0, 7)).toBe(litter.expectedMonth);
+      expect(litter.goHomeDate > litter.expectedDate).toBe(true);
+    }
   });
 });

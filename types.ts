@@ -82,6 +82,18 @@ export interface PlannedLitter {
   expectedMonth: string;
   sire?: string;
   dam?: string;
+  /**
+   * Set once the pregnancy is confirmed. Together with name, sire, dam, expectedDate and
+   * goHomeDate it switches the site from "planned for <month>" to the confirmed announcement
+   * (see isConfirmedLitter in utils/litters.ts); if any of them is missing, the plain one stays.
+   */
+  confirmed?: boolean;
+  /** The litter's name, e.g. its letter ('C litter'). Worded to follow "The" in English. */
+  name?: Localized;
+  /** Expected date of birth (YYYY-MM-DD), in the same month as expectedMonth. Shown as "around <date>". */
+  expectedDate?: string;
+  /** Date from which the puppies are expected to be ready for their families (YYYY-MM-DD). */
+  goHomeDate?: string;
 }
 
 /** A place where puppies from our litters live now (the map on the Puppies page). */

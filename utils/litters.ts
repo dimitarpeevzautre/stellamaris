@@ -41,6 +41,24 @@ export const getUpcomingLitter = (today: string): PlannedLitter | undefined =>
     .filter((litter) => litter.expectedMonth >= today.slice(0, 7))
     .sort((a, b) => a.expectedMonth.localeCompare(b.expectedMonth))[0];
 
+/** A planned litter whose pregnancy is confirmed and whose details are all known. */
+export type ConfirmedLitter = PlannedLitter &
+  Required<Pick<PlannedLitter, 'name' | 'sire' | 'dam' | 'expectedDate' | 'goHomeDate'>> & { confirmed: true };
+
+/** True when the site can announce the litter as confirmed: parents, name, due date and go-home date. */
+export const isConfirmedLitter = (litter: PlannedLitter | undefined): litter is ConfirmedLitter =>
+  Boolean(litter?.confirmed && litter.name && litter.sire && litter.dam && litter.expectedDate && litter.goHomeDate);
+
+/** The values for the {name}, {sire}, {dam}, {date}, {goHome} and {weeks} placeholders of the confirmed-litter texts. */
+export const confirmedLitterValues = (litter: ConfirmedLitter, lang: Language): Record<string, string | number> => ({
+  name: litter.name[lang],
+  sire: litter.sire,
+  dam: litter.dam,
+  date: formatDate(litter.expectedDate, lang),
+  goHome: formatDate(litter.goHomeDate, lang),
+  weeks: weeksBetween(litter.expectedDate, litter.goHomeDate),
+});
+
 /** The most recently born litter that has gone home (for "puppies go home at about N weeks"). */
 export const getLastHomedLitter = (): Litter | undefined =>
   [...LITTERS]

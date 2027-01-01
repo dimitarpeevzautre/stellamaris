@@ -28,7 +28,7 @@ import {
 } from './constants';
 import { LANGUAGES, SITE_URL, absoluteUrl, routePath, type Language, type RouteId } from './routes';
 import { translate } from './context/LanguageContext';
-import { BUILD_DATE, fill, formatMonth, getUpcomingLitter } from './utils/litters';
+import { BUILD_DATE, confirmedLitterValues, fill, formatMonth, getUpcomingLitter, isConfirmedLitter } from './utils/litters';
 import type { Litter } from './types';
 
 type JsonObject = Record<string, unknown>;
@@ -89,6 +89,15 @@ export const buildAgentLitters = (): JsonObject => {
       expectedMonth: upcoming.expectedMonth,
       sire: upcoming.sire ?? null,
       dam: upcoming.dam ?? null,
+      // Only once the pregnancy is confirmed (see PlannedLitter in types.ts).
+      ...(isConfirmedLitter(upcoming)
+        ? {
+            confirmed: true,
+            name: upcoming.name,
+            expectedDate: upcoming.expectedDate,
+            expectedGoHomeDate: upcoming.goHomeDate,
+          }
+        : {}),
       url: pageUrls('puppies'),
       enquiryUrl: pageUrls('contact', '?interest=waitlist'),
     });
@@ -106,9 +115,11 @@ export const buildAgentLitters = (): JsonObject => {
       notice: hasAvailability
         ? null
         : perLanguage((lang) =>
-            upcoming
-              ? fill(translate(lang, 'puppies.none_available_title'), { month: formatMonth(upcoming.expectedMonth, lang) })
-              : translate(lang, 'puppies.none_available_title_no_litter'),
+            isConfirmedLitter(upcoming)
+              ? fill(translate(lang, 'puppies.confirmed_title'), confirmedLitterValues(upcoming, lang))
+              : upcoming
+                ? fill(translate(lang, 'puppies.none_available_title'), { month: formatMonth(upcoming.expectedMonth, lang) })
+                : translate(lang, 'puppies.none_available_title_no_litter'),
           ),
       waitlistUrl: pageUrls('contact', '?interest=waitlist'),
     },
@@ -210,6 +221,9 @@ export const buildAgentManifest = (): JsonObject => ({
         'litters[].goHomeDate': 'Date from which the puppies go to their homes (YYYY-MM-DD). Born litters only.',
         'litters[].puppiesCount': 'Number of puppies born. Born litters only.',
         'litters[].expectedMonth': 'Expected month of birth (YYYY-MM). Planned litters only; the site stops announcing a planned litter once that month has passed.',
+        'litters[].confirmed': 'true once the pregnancy of a planned litter is confirmed; absent otherwise. Planned litters only.',
+        'litters[].expectedDate': 'Expected date of birth (YYYY-MM-DD), an estimate. Confirmed planned litters only.',
+        'litters[].expectedGoHomeDate': 'Date from which the puppies are expected to be ready for their homes (YYYY-MM-DD), an estimate. Confirmed planned litters only.',
         'litters[].url': 'The page for people that shows this litter.',
         'litters[].enquiryUrl': 'Contact form preset for this litter (the waitlist for a planned one); null once all puppies are homed.',
         'availablePuppies[]': 'Puppies listed as available: id, name, litterId (an id in litters[]), sex, color, description, url, enquiryUrl. Empty when none are available.',
