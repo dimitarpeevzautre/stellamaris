@@ -8,7 +8,7 @@ import Picture from '../components/Picture';
 import type { Map as LeafletMap } from 'leaflet';
 
 import { useLanguage } from '../context/LanguageContext';
-import { fill, formatDate, formatMonth, getLastHomedLitter, getUpcomingLitter, weeksBetween } from '../utils/litters';
+import { confirmedLitterValues, fill, formatDate, formatMonth, getLastHomedLitter, getUpcomingLitter, isConfirmedLitter, weeksBetween } from '../utils/litters';
 import { useToday } from '../utils/useToday';
 
 /**
@@ -187,6 +187,25 @@ const Puppies: React.FC = () => {
     const today = useToday();
     const upcoming = getUpcomingLitter(today);
     const lastHomed = getLastHomedLitter();
+    // Set once the pregnancy is confirmed (see PlannedLitter): the page then names the litter, its parents and dates.
+    const confirmed = isConfirmedLitter(upcoming) ? confirmedLitterValues(upcoming, language) : null;
+    const confirmedFacts = confirmed && (
+        <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto mb-8 text-left">
+            {[
+                { Icon: PawPrint, label: t('puppies.confirmed_parents'), value: `${confirmed.sire} x ${confirmed.dam}` },
+                { Icon: Calendar, label: t('puppies.confirmed_expected'), value: confirmed.date },
+                { Icon: Baby, label: t('puppies.confirmed_ready'), value: confirmed.goHome },
+            ].map(({ Icon, label, value }) => (
+                <div key={label} className="flex items-center text-gray-600 bg-white border border-stella-sand p-3 rounded-lg">
+                    <Icon className="mr-3 flex-shrink-0 text-stella-gold" size={20} aria-hidden="true" />
+                    <div>
+                        <dt className="text-xs text-gray-600 font-bold uppercase">{label}</dt>
+                        <dd className="font-medium">{value}</dd>
+                    </div>
+                </div>
+            ))}
+        </dl>
+    );
 
     const translatedLitters = LITTERS.map(litter => ({
         ...litter,
@@ -360,8 +379,15 @@ const Puppies: React.FC = () => {
                 {upcoming && hasAvailability && (
                     <div className="mb-24 bg-stella-cream border border-stella-sand rounded-3xl p-10 text-center">
                         <CalendarClock className="mx-auto text-stella-gold mb-4" size={36} aria-hidden="true" />
-                        <h2 className="text-3xl font-serif font-bold text-stella-blue mb-2">{t('puppies.next_litter_title')}</h2>
-                        <p className="text-gray-600 text-lg mb-6">{fill(t('puppies.next_litter_expected'), { month: formatMonth(upcoming.expectedMonth, language) })}</p>
+                        <h2 className="text-3xl font-serif font-bold text-stella-blue mb-2 [text-wrap:balance]">
+                            {confirmed ? fill(t('puppies.confirmed_title'), confirmed) : t('puppies.next_litter_title')}
+                        </h2>
+                        <p className="text-gray-600 text-lg leading-relaxed max-w-2xl mx-auto mb-6">
+                            {confirmed
+                                ? fill(t('puppies.confirmed_desc'), confirmed)
+                                : fill(t('puppies.next_litter_expected'), { month: formatMonth(upcoming.expectedMonth, language) })}
+                        </p>
+                        {confirmedFacts}
                         <Link to={path('contact', '?interest=waitlist')} className="inline-block w-full sm:w-auto text-center bg-stella-blue hover:bg-stella-dark text-white font-bold py-4 px-10 rounded-xl transition duration-300">
                             {t('puppies.join_waitlist')}
                         </Link>
@@ -371,14 +397,19 @@ const Puppies: React.FC = () => {
                 {!hasAvailability && (
                     <div className="mb-24 bg-stella-cream border border-stella-sand rounded-3xl p-10 md:p-14 text-center">
                         <PawPrint className="mx-auto text-stella-gold mb-6" size={40} />
-                        <h2 className="text-3xl font-serif font-bold text-stella-blue mb-4">
-                            {upcoming
-                                ? fill(t('puppies.none_available_title'), { month: formatMonth(upcoming.expectedMonth, language) })
-                                : t('puppies.none_available_title_no_litter')}
+                        <h2 className="text-3xl font-serif font-bold text-stella-blue mb-4 [text-wrap:balance]">
+                            {confirmed
+                                ? fill(t('puppies.confirmed_title'), confirmed)
+                                : upcoming
+                                    ? fill(t('puppies.none_available_title'), { month: formatMonth(upcoming.expectedMonth, language) })
+                                    : t('puppies.none_available_title_no_litter')}
                         </h2>
                         <p className="text-gray-600 text-lg leading-relaxed max-w-2xl mx-auto mb-8">
-                            {upcoming ? t('puppies.none_available_desc') : t('puppies.none_available_desc_no_litter')}
+                            {confirmed
+                                ? fill(t('puppies.confirmed_desc'), confirmed)
+                                : upcoming ? t('puppies.none_available_desc') : t('puppies.none_available_desc_no_litter')}
                         </p>
+                        {confirmedFacts}
                         <Link to={path('contact', '?interest=waitlist')} className="inline-block w-full sm:w-auto text-center bg-stella-blue hover:bg-stella-dark text-white font-bold py-4 px-10 rounded-xl transition duration-300">
                             {t('puppies.join_waitlist')}
                         </Link>

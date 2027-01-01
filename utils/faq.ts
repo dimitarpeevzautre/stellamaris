@@ -23,7 +23,7 @@
 import { DOGS, KENNEL, PUPPY_HOMES } from '../constants';
 import type { Language, RouteId } from '../routes';
 import { getTranslations } from './translations';
-import { fill, formatDate, formatMonth, getLastHomedLitter, getUpcomingLitter, weeksBetween } from './litters';
+import { confirmedLitterValues, fill, formatDate, formatMonth, getLastHomedLitter, getUpcomingLitter, isConfirmedLitter, weeksBetween } from './litters';
 
 export interface FaqItem {
   id: string;
@@ -51,6 +51,8 @@ const listJoin = (items: string[], lang: Language): string =>
 export const getFaq = (lang: Language, today: string): FaqSection[] => {
   const upcoming = getUpcomingLitter(today);
   const nextMonth = upcoming ? formatMonth(upcoming.expectedMonth, lang) : null;
+  // Once the pregnancy is confirmed, the answer names the litter, its parents and the expected dates.
+  const confirmed = isConfirmedLitter(upcoming) ? confirmedLitterValues(upcoming, lang) : null;
   const lastLitter = getLastHomedLitter();
   const goHome = lastLitter
     ? {
@@ -123,7 +125,9 @@ export const getFaq = (lang: Language, today: string): FaqSection[] => {
             id: 'next-litter',
             question: 'Кога е следващото ви кучило?',
             answer: [
-              nextMonth
+              confirmed
+                ? fill('Следващото ни кучило е потвърдено: {name} ({sire} x {dam}). Очакваме кученцата около {date}. Те ще са готови да тръгнат към новите си семейства около {goHome}, на {weeks}-седмична възраст. Запишете се в списъка с чакащи чрез формата за контакт и ще ви държим в течение.', confirmed)
+                : nextMonth
                 ? fill('Следващото ни кучило се очаква през {month}. Запишете се в списъка с чакащи чрез формата за контакт и ще ви държим в течение.', { month: nextMonth })
                 : 'В момента нямаме планирано кучило. Запишете се в списъка с чакащи и ще ви уведомим веднага щом планираме следващото.',
             ],
@@ -263,7 +267,9 @@ export const getFaq = (lang: Language, today: string): FaqSection[] => {
           id: 'next-litter',
           question: 'When is your next litter?',
           answer: [
-            nextMonth
+            confirmed
+              ? fill('Our next litter is confirmed: the {name} ({sire} x {dam}). We expect the puppies around {date}, and they will be ready to join their families from about {goHome}, at {weeks} weeks old. Join our waitlist through the contact form and we will keep you updated.', confirmed)
+              : nextMonth
               ? fill('Our next litter is expected in {month}. Join our waitlist through the contact form and we will keep you updated.', { month: nextMonth })
               : 'We do not have a litter planned at the moment. Join our waitlist and we will let you know as soon as we plan the next one.',
           ],

@@ -25,8 +25,8 @@ import { LANGUAGES, OG_IMAGE, ROUTES, SITE_URL, absoluteUrl, getRoute, routePath
 import { translate } from './context/LanguageContext';
 import { AGENT_PATHS } from './agentData';
 import { getFaq } from './utils/faq';
-import { BUILD_DATE, fill, formatDate, formatMonth, getLastHomedLitter, getUpcomingLitter, weeksBetween } from './utils/litters';
-import type { Dog, HealthResult } from './types';
+import { BUILD_DATE, confirmedLitterValues, fill, formatDate, formatMonth, getLastHomedLitter, getUpcomingLitter, isConfirmedLitter, weeksBetween } from './utils/litters';
+import type { Dog, HealthResult, PlannedLitter } from './types';
 
 type JsonObject = Record<string, unknown>;
 
@@ -184,6 +184,15 @@ const healthLine = (dog: Dog, r: HealthResult): string => {
 const pageLinks = (lang: Language): string[] =>
   ROUTES.map((route: RouteDef) => `- [${pageLabel(route, lang)}](${absoluteUrl(routePath(route.id as RouteId, lang))}): ${route.meta[lang].description}`);
 
+/** The planned litter in one phrase: only its month, or the confirmed details once the pregnancy is confirmed. */
+const nextLitterFact = (litter: PlannedLitter): string =>
+  isConfirmedLitter(litter)
+    ? fill(
+        'the {name} ({sire} x {dam}), pregnancy confirmed, expected around {date}; puppies ready for their families from about {goHome}, at {weeks} weeks old',
+        confirmedLitterValues(litter, 'en'),
+      )
+    : `expected ${formatMonth(litter.expectedMonth, 'en')}`;
+
 const keyFacts = (): string[] => {
   const upcoming = getUpcomingLitter(BUILD_DATE);
   const last = getLastHomedLitter();
@@ -194,9 +203,7 @@ const keyFacts = (): string[] => {
     `- Registration: FCI registered kennel No. ${KENNEL.registrationNumber}`,
     `- Names: Stella Maris Kennel; in Bulgarian "${KENNEL.nameBg}" / "Развъдник ${KENNEL.nameBg}"`,
     `- Breeding dogs: ${DOGS.map((d) => `${t(`dogs.profiles.${d.id}.name`)} (${d.registeredName}, ${d.gender === 'Male' ? 'sire' : 'dam'})`).join('; ')}`,
-    upcoming
-      ? `- Next litter: expected ${formatMonth(upcoming.expectedMonth, 'en')}; waitlist open`
-      : '- Next litter: none planned at the moment; waitlist open',
+    upcoming ? `- Next litter: ${nextLitterFact(upcoming)}; waitlist open` : '- Next litter: none planned at the moment; waitlist open',
     last
       ? `- Last litter: born ${formatDate(last.whelpDate, 'en')} (${last.puppiesCount} puppies), went home from ${formatDate(last.goHomeDate, 'en')} at about ${weeksBetween(last.whelpDate, last.goHomeDate)} weeks`
       : '',
@@ -297,7 +304,7 @@ export const buildLlmsFullTxt = (): string => {
     );
   }
   const upcoming = getUpcomingLitter(BUILD_DATE);
-  if (upcoming) out.push(`- Next litter: expected ${formatMonth(upcoming.expectedMonth, 'en')}.`);
+  if (upcoming) out.push(`- Next litter: ${nextLitterFact(upcoming)}.`);
   out.push(
     '',
     `Some of the places where our puppies live today: ${PUPPY_HOMES.map((h) => `${h.cityKey ? `${t(`puppies.locations.${h.cityKey}`)}, ` : ''}${t(`puppies.locations.${h.countryKey}`)} (${h.count})`).join('; ')}. This is not a complete list.`,

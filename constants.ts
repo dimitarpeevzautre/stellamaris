@@ -71,10 +71,10 @@ export const KENNEL = {
  * was last checked. Shown as "Last updated" on the Puppies page and used in the structured data.
  * Update it whenever you change any of those lists.
  */
-export const LITTERS_UPDATED = '2026-10-21';
+export const LITTERS_UPDATED = '2027-01-01';
 
 /** Date the FAQ answers (utils/faq.ts) were last reviewed. Shown on the FAQ page. */
-export const FAQ_UPDATED = '2026-10-04';
+export const FAQ_UPDATED = '2027-01-01';
 
 /** Date the privacy policy (utils/privacyPolicy.ts) was last changed. Shown on the Privacy page. */
 export const PRIVACY_UPDATED = '2026-10-04';
@@ -143,10 +143,23 @@ export const LITTERS: Litter[] = [
 /**
  * Litters we are planning. The announcement bar, the Puppies page, the FAQ and /llms.txt all
  * read from here; an entry disappears from the site automatically once its month has passed.
- * Add sire/dam only once the pairing is confirmed.
+ * Add sire/dam only once the pairing is confirmed. Once the pregnancy is confirmed, add
+ * `confirmed`, `name`, `expectedDate` and `goHomeDate` and the site announces those details.
+ * When the puppies are born, move the litter to LITTERS (with its real dates) and remove it here.
  */
 export const PLANNED_LITTERS: PlannedLitter[] = [
-  { id: 'litter-2027-january', expectedMonth: '2027-01' }
+  {
+    id: 'litter-2027-january',
+    expectedMonth: '2027-01',
+    // Confirmed by the owner on 1 January 2027: litter C, Riva x Arthy.
+    confirmed: true,
+    name: { en: 'C litter', bg: 'Кучило „C“' },
+    sire: 'Arthur Rubinstein',
+    dam: 'Riva Rosa',
+    expectedDate: '2027-01-26',
+    // 10 weeks after the expected date of birth.
+    goHomeDate: '2027-04-06',
+  }
 ];
 
 /**
